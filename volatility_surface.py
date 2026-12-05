@@ -116,7 +116,7 @@ def start_app(symbol=SYMBOL, num_strikes_around_atm=30):
             opt.currency = 'USD'
             opt.lastTradeDateOrContractMonth = exp
             opt.strike = strike
-            opt.right = 'C' if strike >= spot else 'P'
+            opt.right = 'C' if strike >= spot else 'P' #OTM puts and calls
             app.id_map[req_id] = (exp, strike)
 
             app.reqMktData(req_id, opt, "106", False, False, [])
