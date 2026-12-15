@@ -24,7 +24,7 @@ class LiveSurfaceApp(EClient, EWrapper):
         self.chain_resolved = threading.Event()
 
     def connectAck(self):
-        print("TWS Acknowledged Connection")
+        print('TWS Acknowledged Connection')
 
     def error(self, reqId, errorCode, errorString):
         if errorCode not in[2104, 2106, 2108, 2158, 2176]:
@@ -70,20 +70,20 @@ def start_app(symbol=SYMBOL, num_strikes_around_atm=30):
     app.reqContractDetails(1, underlying)
     app.resolved.wait(timeout=5)
 
-    app.reqMktData(999, underlying, "", False, False, [])
+    app.reqMktData(999, underlying, '', False, False, [])
     
     start = time.time()
     while app.spot_price == 0:
         if time.time() - start > 10:
             app.disconnect()
-            raise RuntimeError("No spot price received - check your market data subscription")
+            raise RuntimeError('No spot price received - check your market data subscription')
         time.sleep(.1)
     spot = app.spot_price
     
-    app.reqSecDefOptParams(2, symbol, "", "STK", app.underlying_conId)
+    app.reqSecDefOptParams(2, symbol, '', 'STK', app.underlying_conId)
     app.chain_resolved.wait(timeout=5)
 
-    today = time.strftime("%Y%m%d")
+    today = time.strftime('%Y%m%d')
     target_exps = [e for e in app.expirations if e > today][:6]
     
     if app.strikes:
@@ -100,11 +100,11 @@ def start_app(symbol=SYMBOL, num_strikes_around_atm=30):
         target_strikes = []
     
 
-    print(f"DEBUG: Spot price is {spot}")
-    print(f"DEBUG: Total expirations available: {len(app.expirations)}, Total strikes available: {len(app.strikes)}")
+    print(f'DEBUG: Spot price is {spot}')
+    print(f'DEBUG: Total expirations available: {len(app.expirations)}, Total strikes available: {len(app.strikes)}')
     if app.strikes:
-        print(f"DEBUG: Min strike: {min(app.strikes)}, Max strike: {max(app.strikes)}")
-    print(f"DEBUG: Found {len(target_exps)} target expirations and {len(target_strikes)} target strikes.")
+        print(f'DEBUG: Min strike: {min(app.strikes)}, Max strike: {max(app.strikes)}')
+    print(f'DEBUG: Found {len(target_exps)} target expirations and {len(target_strikes)} target strikes.')
 
     req_id = 1000
     for exp in target_exps:
@@ -119,7 +119,7 @@ def start_app(symbol=SYMBOL, num_strikes_around_atm=30):
             opt.right = 'C' if strike >= spot else 'P' #OTM puts and calls
             app.id_map[req_id] = (exp, strike)
 
-            app.reqMktData(req_id, opt, "106", False, False, [])
+            app.reqMktData(req_id, opt, '106', False, False, [])
             req_id += 1
             time.sleep(.1)
     return app
@@ -127,12 +127,12 @@ def start_app(symbol=SYMBOL, num_strikes_around_atm=30):
 def live_desktop_plot(app):
     plt.ion()
     fig = plt.figure(figsize=(16, 9))
-    fig.canvas.manager.set_window_title("Volatility Surface")
-    fig.patch.set_facecolor("#0b0d0f")
+    fig.canvas.manager.set_window_title('Volatility Surface')
+    fig.patch.set_facecolor('#0b0d0f')
 
     ax_3d = fig.add_subplot(projection='3d')
 
-    print("Implied Volatility Surface Start")
+    print('Implied Volatility Surface Start')
 
     try:
         while True:
@@ -168,10 +168,10 @@ def live_desktop_plot(app):
                     ax_3d.set_yticks(np.arange(len(pivot.index)))
                     ax_3d.set_yticklabels(pivot.index)
                 else:
-                    ax_3d.text2D(0.5, 0.5, "Sammle mehr Daten...\n(Brauche mind. 2 Expirations und 2 Strikes)", 
+                    ax_3d.text2D(0.5, 0.5, 'Need more data', 
                                     transform=ax_3d.transAxes, color='white', ha='center')
 
-                ax_3d.set_title(f"Live Volatility Surface | Symbol: {SYMBOL} | {time.strftime('%H:%M:%S')}", color='white')
+                ax_3d.set_title(f'Live Volatility Surface | Symbol: {SYMBOL} | {time.strftime('%H:%M:%S')}', color='white')
                 ax_3d.set_xlabel('Strike', color='white', labelpad=10)
                 ax_3d.set_ylabel('Expiry', color='white', labelpad=25)
                 ax_3d.set_zlabel('Implied Volatility', color='white', labelpad=10)
@@ -188,7 +188,7 @@ def live_desktop_plot(app):
 
 if __name__== '__main__':
     app_instance = start_app()
-    print("App Started")
+    print('App Started')
     time.sleep(10)
-    print(f"{len(app_instance.iv_dict)} out of {len(app_instance.id_map)} options have an iV")
+    print(f'{len(app_instance.iv_dict)} out of {len(app_instance.id_map)} options have an iV')
     live_desktop_plot(app_instance)
